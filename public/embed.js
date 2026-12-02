@@ -21,6 +21,12 @@ for (const name of ['background', 'card']) {
   if (value) document.documentElement.style.setProperty(`--${name}`, value);
 }
 
+// A ticker message sent from the app scrolls across once, below the characters.
+// It's off for single-character overlays unless ?ticker=on, and off with ?ticker=off.
+const tickerOption = params.get('ticker');
+const tickerEnabled = tickerOption === 'on' || (tickerOption !== 'off' && !params.get('character'));
+const TICKER_PX_PER_SECOND = 110;
+
 // After "#" so the passcode is not part of the page address sent to the server.
 const passcode = new URLSearchParams(location.hash.slice(1)).get('passcode') || '';
 
@@ -39,6 +45,35 @@ function pick(characters) {
 const party = document.getElementById('party');
 const message = document.getElementById('message');
 let shown = null;
+let lastTicker = null; // id of the newest message seen. null until the first load.
+let tickerAnimation = null;
+
+function stopTicker() {
+  tickerAnimation?.cancel();
+  tickerAnimation = null;
+  document.getElementById('ticker').hidden = true;
+}
+
+// The first load only records what is already there, so opening the overlay
+// doesn't replay an old message. After that, each new id plays once.
+function playTicker(ticker) {
+  const id = ticker?.id ?? 0;
+  const isNew = lastTicker !== null && id !== lastTicker;
+  lastTicker = id;
+  if (!tickerEnabled || !isNew) return;
+  stopTicker();
+  if (!ticker) return; // cleared
+  const box = document.getElementById('ticker');
+  const text = document.getElementById('tickerText');
+  text.textContent = ticker.text;
+  box.hidden = false;
+  const from = box.clientWidth;
+  const to = -text.offsetWidth;
+  tickerAnimation = text.animate(
+    [{ transform: `translateX(${from}px)` }, { transform: `translateX(${to}px)` }],
+    { duration: ((from - to) / TICKER_PX_PER_SECOND) * 1000, easing: 'linear' });
+  tickerAnimation.finished.then(stopTicker, () => {}); // a cancelled message rejects
+}
 
 function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
@@ -83,6 +118,7 @@ async function refresh() {
     }
     if (!res.ok) throw new Error(`Error ${res.status}`);
     const state = await res.json();
+    playTicker(state.ticker);
     if (state.version !== shown) {
       shown = state.version;
       render(state.characters);

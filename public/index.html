@@ -23,6 +23,11 @@
       <input name="imageUrl" type="url" maxlength="1000" autocomplete="off" placeholder="Image URL (optional)" aria-label="Image URL (optional)">
       <button class="primary">Add</button>
     </form>
+    <form id="tickerForm" hidden>
+      <input name="text" maxlength="200" autocomplete="off" placeholder="Overlay ticker message" aria-label="Overlay ticker message">
+      <button class="primary">Send</button>
+      <button type="button" id="tickerClear">Clear</button>
+    </form>
     <div class="transfer">
       <button type="button" id="embedBtn">🔗 Copy OBS embed link</button>
       <button type="button" id="exportBtn" disabled>Export JSON</button>

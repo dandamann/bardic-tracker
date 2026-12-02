@@ -25,6 +25,8 @@ span.avatar { display:grid; place-items:center; background:var(--line); font-siz
 [aria-pressed=true] .badge { color:var(--ink); font-weight:600; }
 .side { color:var(--muted); padding:10px; min-width:44px; }
 #form { display:grid; gap:8px; }
+#tickerForm { display:flex; gap:8px; margin-top:12px; }
+#tickerForm input { flex:1; min-width:0; }
 #form input { width:100%; min-width:0; }
 .transfer { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:24px; }
 .transfer button { font-size:.9rem; color:var(--muted); }

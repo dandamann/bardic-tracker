@@ -55,3 +55,18 @@ test('image URLs: set, clear, import, and reject unsafe values', () => {
   const imported = applyAction(s, { type: 'import', characters: s.characters });
   assert.equal(imported.characters[0].imageUrl, 'https://example.com/a.png');
 });
+
+test('ticker: set, replace, clear, and reject bad messages', () => {
+  let s = add();
+  s = applyAction(s, { type: 'setTicker', text: '  A  wild\nBard appears  ' });
+  assert.equal(s.ticker.text, 'A wild Bard appears');
+  const first = s.ticker.id;
+  s = applyAction(s, { type: 'setTicker', text: 'A wild Bard appears' });
+  assert.notEqual(s.ticker.id, first); // the same words still replay
+  s = applyAction(s, { type: 'setTicker', text: '   ' });
+  assert.equal(s.ticker, null);
+  for (const text of [undefined, 5, 'x'.repeat(201)]) {
+    assert.throws(() => applyAction(s, { type: 'setTicker', text }), { name: 'Error' });
+  }
+  assert.equal(applyAction(s, { type: 'setTicker', text: 'x'.repeat(200) }).ticker.text.length, 200);
+});

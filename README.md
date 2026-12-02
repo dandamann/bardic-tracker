@@ -29,6 +29,7 @@ Start with width 400 and height 600, then adjust to fit your party.
 | `/embed?refresh=10` | Check for changes every 10 seconds (1 to 60) |
 | `/embed?character=gruggle` | Only that character |
 | `/embed?names=off` | Hide names, leaving the picture and ♪ |
+| `/embed?ticker=off` | Never show ticker messages (see below) |
 | `/embed?background=00ff00` | Page colour (transparent by default) |
 | `/embed?card=000000cc` | Colour of the box behind each name |
 
@@ -39,6 +40,11 @@ For `character`, use the full name or any part that only one character has (capi
 Replace spaces with `%20`. To place characters separately, add one Browser source for each
 (try width 400, height 90). With `show=inspired`, the source stays empty until they're inspired.
 Renaming a character can break their link. Each source checks for changes on its own.
+
+**Ticker:** with `ADMIN_PASSCODE`, the unlocked main page has a message box. Pressing **Send** scrolls the
+message once across the overlay, below the characters. **Clear** stops it. Only overlays that are open
+at the time see it. Overlays for a single character (`character=`) skip it unless you add `ticker=on`.
+Without `ADMIN_PASSCODE`, anyone with the URL can send messages.
 
 If you set `APP_PASSCODE`, add it at the end: `/embed?layout=row#passcode=owlbear`
 (percent-encode characters such as spaces, `&`, `+` and `%`).

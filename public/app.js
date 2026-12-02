@@ -171,6 +171,7 @@ function render() {
   $('empty').textContent = state.canManage
     ? 'No characters yet. Add your party below.'
     : 'No characters yet. Press Manage to add your party.';
+  $('tickerForm').hidden = !state.canManage;
   $('manageBtn').hidden = !state.adminRequired;
   $('manageBtn').textContent = state.canManage ? '🔓 Lock' : '🔒 Manage';
 }
@@ -224,6 +225,14 @@ $('importFile').onchange = async (event) => {
       !confirm(`Replace the shared list with ${characters.length} imported character(s)? This affects everyone.`)) return;
   await act({ type: 'import', characters });
 };
+
+$('tickerForm').onsubmit = async (event) => {
+  event.preventDefault();
+  const input = event.target.elements.text;
+  if (!input.value.trim()) return;
+  if (await act({ type: 'setTicker', text: input.value })) input.value = '';
+};
+$('tickerClear').onclick = () => act({ type: 'setTicker', text: '' });
 
 $('form').onsubmit = async (event) => {
   event.preventDefault();

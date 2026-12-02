@@ -42,6 +42,7 @@ test('passcodes are enforced by the server', async (t) => {
     { type: 'remove', id },
     { type: 'setImage', id, imageUrl: 'https://example.com/a.png' },
     { type: 'import', characters: [{ name: 'Intruder' }] },
+    { type: 'setTicker', text: 'Hello' },
     { type: 'somethingNew' },
     null,
   ];
@@ -64,11 +65,12 @@ test('passcodes are enforced by the server', async (t) => {
 
   assert.equal((await call(undefined, admin)).body.canManage, true);
   // With the passcode, each locked action works (in an order that keeps the id valid).
-  const [add, remove, setImage, importList] = locked;
-  for (const action of [add, setImage, remove, importList]) {
+  const [add, remove, setImage, importList, setTicker] = locked;
+  for (const action of [add, setImage, setTicker, remove, importList]) {
     assert.equal((await call(action, admin)).status, 200, action.type);
   }
   assert.deepEqual((await call()).body.characters.map((c) => c.name), ['Intruder']);
+  assert.equal((await call()).body.ticker.text, 'Hello'); // importing a party leaves the ticker alone
 
   // APP_PASSCODE still locks everything, and admin actions need both.
   process.env.APP_PASSCODE = 'party';
