@@ -41,6 +41,10 @@ Replace spaces with `%20`. To place characters separately, add one Browser sourc
 (try width 400, height 90). With `show=inspired`, the source stays empty until they're inspired.
 Renaming a character can break their link. Each source checks for changes on its own.
 
+**Updates:** an open overlay checks its own files once a minute and reloads itself when a new version
+has been deployed, so OBS sources don't need a manual refresh. (Overlays from before this feature
+need one manual refresh first.)
+
 **Ticker:** with `ADMIN_PASSCODE`, the unlocked main page has a message box. Pressing **Send** scrolls the
 message once across the overlay, below the characters. **Clear** stops it. Only overlays that are open
 at the time see it. Overlays for a single character (`character=`) skip it unless you add `ticker=on`.

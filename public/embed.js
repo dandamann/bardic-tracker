@@ -134,5 +134,31 @@ async function refresh() {
   }
 }
 
+// After an update is deployed, an overlay left open in OBS would keep running its old
+// code. So once a minute, compare its files with what they were at load and reload
+// if they differ. A failed check changes nothing, and a message in progress finishes first.
+const UPDATE_CHECK_MS = 60000;
+const OVERLAY_FILES = ['/embed', '/embed.js', '/embed.css'];
+let loadedFiles = null;
+
+async function overlayFiles() {
+  const parts = await Promise.all(OVERLAY_FILES.map(async (file) => {
+    const res = await fetch(file, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+    if (!res.ok) throw new Error(`Error ${res.status}`);
+    return res.text();
+  }));
+  return parts.join('\0');
+}
+
+async function checkForUpdate() {
+  try {
+    const current = await overlayFiles();
+    if (loadedFiles === null) loadedFiles = current;
+    else if (current !== loadedFiles && !tickerAnimation) location.reload();
+  } catch {}
+}
+
 window.addEventListener('hashchange', () => location.reload());
+checkForUpdate();
+setInterval(checkForUpdate, UPDATE_CHECK_MS);
 refresh();
