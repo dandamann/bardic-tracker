@@ -26,6 +26,7 @@ for (const name of ['background', 'card']) {
 const tickerOption = params.get('ticker');
 const tickerEnabled = tickerOption === 'on' || (tickerOption !== 'off' && !params.get('character'));
 const TICKER_PX_PER_SECOND = 110;
+const TICKER_PASSES = 2; // the message scrolls across this many times
 
 // A long rest shows "Long rest: inspiration reset" for a few seconds, below the characters.
 // Like the ticker, it's off for single-character overlays unless ?rest=on, and off with ?rest=off.
@@ -77,7 +78,7 @@ function playTicker(ticker) {
   const to = -text.offsetWidth;
   tickerAnimation = text.animate(
     [{ transform: `translateX(${from}px)` }, { transform: `translateX(${to}px)` }],
-    { duration: ((from - to) / TICKER_PX_PER_SECOND) * 1000, easing: 'linear' });
+    { duration: ((from - to) / TICKER_PX_PER_SECOND) * 1000, easing: 'linear', iterations: TICKER_PASSES });
   tickerAnimation.finished.then(stopTicker, () => {}); // a cancelled message rejects
 }
 

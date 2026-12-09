@@ -12,12 +12,17 @@ const source = fs.readFileSync(path.join(__dirname, '../public/embed.js'), 'utf8
 async function overlay(query, states) {
   const timers = [];
   const plays = [];
+  const tickerPlays = [];
   let cancels = 0;
   let polls = 0;
   const node = (extra = {}) => ({ kids: [], hidden: true, clientWidth: 360, offsetWidth: 500,
     append(...k) { this.kids.push(...k); }, replaceChildren(...k) { this.kids = k; }, ...extra });
   const els = {
-    party: node(), message: node(), ticker: node(), tickerText: node(),
+    party: node(), message: node(), ticker: node(),
+    tickerText: node({ animate(frames, options) {
+      tickerPlays.push({ text: els.tickerText.textContent, iterations: options.iterations, ms: Math.round(options.duration) });
+      return { cancel() {}, finished: new Promise(() => {}) };
+    } }),
     rest: node({ animate(frames, options) {
       plays.push({ visibleWhenStarted: !els.rest.hidden, ms: options.duration });
       return { cancel() { cancels++; }, finished: new Promise(() => {}) };
@@ -35,7 +40,7 @@ async function overlay(query, states) {
     timers.splice(0).forEach((fn) => fn());
   }
   await new Promise((resolve) => setImmediate(resolve));
-  return { plays, cancels, hidden: els.rest.hidden, text: fs.readFileSync(path.join(__dirname, '../public/embed.html'), 'utf8') };
+  return { plays, tickerPlays, cancels, hidden: els.rest.hidden, text: fs.readFileSync(path.join(__dirname, '../public/embed.html'), 'utf8') };
 }
 
 const before = { rest: { id: 4 } };
@@ -56,4 +61,13 @@ test('single-character overlays skip it unless asked, and rest=off turns it off'
   assert.equal((await overlay('character=Gruggle', [before, after])).plays.length, 0);
   assert.equal((await overlay('character=Gruggle&rest=on', [before, after])).plays.length, 1);
   assert.equal((await overlay('rest=off', [before, after])).plays.length, 0);
+});
+
+test('a ticker message scrolls across twice, once per new message', async () => {
+  const hello = { ticker: { id: 5, text: 'Roll for initiative!' } };
+  const r = await overlay('', [{ ticker: { id: 4, text: 'old' } }, hello]);
+  // 500px of text crossing a 360px box at 110px/s, two passes
+  assert.deepEqual(r.tickerPlays, [{ text: 'Roll for initiative!', iterations: 2, ms: Math.round((860 / 110) * 1000) }]);
+  assert.equal((await overlay('', [hello])).tickerPlays.length, 0); // opening the overlay doesn't replay it
+  assert.equal((await overlay('', [hello, hello, hello])).tickerPlays.length, 0); // nor does polling again
 });

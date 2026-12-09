@@ -47,7 +47,7 @@ has been deployed, so OBS sources don't need a manual refresh. (Overlays from be
 need one manual refresh first.)
 
 **Ticker:** with `ADMIN_PASSCODE`, the unlocked main page has a message box. Pressing **Send** scrolls the
-message once across the overlay, below the characters. **Clear** stops it. Only overlays that are open
+message across the overlay twice, below the characters. **Clear** stops it. Only overlays that are open
 at the time see it. Overlays for a single character (`character=`) skip it unless you add `ticker=on`.
 Without `ADMIN_PASSCODE`, anyone with the URL can send messages.
 
