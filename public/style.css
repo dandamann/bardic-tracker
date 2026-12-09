@@ -28,6 +28,7 @@ span.avatar { display:grid; place-items:center; background:var(--line); font-siz
 #tickerForm { display:flex; gap:8px; margin-top:12px; }
 #tickerForm input { flex:1; min-width:0; }
 #form input { width:100%; min-width:0; }
+.rest { display:flex; justify-content:center; margin-top:16px; }
 .transfer { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:24px; }
 .transfer button { font-size:.9rem; color:var(--muted); }
 button:disabled { opacity:.4; cursor:default; }

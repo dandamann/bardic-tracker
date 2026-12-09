@@ -166,6 +166,8 @@ function render() {
   $('party').replaceChildren(...state.characters.map(row));
   $('empty').hidden = state.characters.length > 0;
   $('exportBtn').disabled = state.characters.length === 0;
+  $('longRestBtn').disabled = !state.characters.some((c) => c.inspired);
+  $('longRestBtn').hidden = state.characters.length === 0;
   $('importBtn').disabled = false;
   $('importBtn').hidden = $('form').hidden = !state.canManage;
   $('empty').textContent = state.canManage
@@ -198,6 +200,13 @@ $('manageBtn').onclick = async () => {
     showError('');
   } catch (err) {
     showError(err.message);
+  }
+};
+
+$('longRestBtn').onclick = () => {
+  const count = state.characters.filter((c) => c.inspired).length;
+  if (confirm(`Long rest: end inspiration for ${count} character${count === 1 ? '' : 's'}? This affects everyone.`)) {
+    act({ type: 'longRest' });
   }
 };
 

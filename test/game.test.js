@@ -18,6 +18,18 @@ test('add, inspire, uninspire and remove', () => {
   assert.equal(s.version, 5);
 });
 
+test('long rest clears everyone\'s inspiration and nothing else', () => {
+  let s = add();
+  s = applyAction(s, { type: 'add', name: 'Mira', imageUrl: 'https://example.com/m.png' });
+  for (const c of s.characters) s = applyAction(s, { type: 'setInspired', id: c.id, inspired: true });
+  const before = structuredClone(s);
+  s = applyAction(s, { type: 'longRest' });
+  assert.deepEqual(s.characters.map((c) => c.inspired), [false, false]);
+  assert.deepEqual(s.characters.map(({ inspired, ...rest }) => rest), before.characters.map(({ inspired, ...rest }) => rest));
+  assert.equal(before.characters.every((c) => c.inspired), true); // the original is untouched
+  assert.deepEqual(applyAction(initialState(), { type: 'longRest' }).characters, []); // an empty party is fine
+});
+
 test('rejects bad input without changing the original', () => {
   const s = add();
   for (const bad of [null, { type: 'toString' }, { type: 'add', name: ' ' },

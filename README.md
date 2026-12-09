@@ -1,6 +1,6 @@
 # Bardic Inspiration tracker
 
-A list of your party showing who has Bardic Inspiration. Tap a character to add or remove it.
+A list of your party showing who has Bardic Inspiration. Tap a character to add or remove it, or press **🌙 Long rest** to clear everyone.
 Everyone who opens the app sees the same state, refreshed every 3 seconds.
 
 ## Character images
@@ -106,7 +106,7 @@ With neither set, anyone with the URL can view and edit.
 | `ADMIN_PASSCODE` | Adding and removing characters, changing images, and importing |
 | `APP_PASSCODE` | The whole app, including viewing and the OBS overlay |
 
-With `ADMIN_PASSCODE`, anyone can still view, add or remove inspiration, copy embed links and export.
+With `ADMIN_PASSCODE`, anyone can still view, add or remove inspiration (including **Long rest**), copy embed links and export.
 Press **🔒 Manage** to enter it. The browser remembers it until you press **🔓 Lock**.
 Copied embed links never include it, and the overlay doesn't need it.
 

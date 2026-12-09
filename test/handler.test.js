@@ -62,6 +62,11 @@ test('passcodes are enforced by the server', async (t) => {
   // An open action can't smuggle in other changes.
   res = await call({ type: 'setInspired', id, inspired: false, name: 'X', imageUrl: 'https://example.com/x.png' });
   assert.deepEqual(res.body.characters[0], { id, name: 'Thorn', inspired: false, imageUrl: '' });
+  // A long rest is open too, like tapping everyone off, and it can't smuggle in changes either.
+  await call({ type: 'setInspired', id, inspired: true });
+  res = await call({ type: 'longRest', name: 'X', characters: [] });
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body.characters[0], { id, name: 'Thorn', inspired: false, imageUrl: '' });
 
   assert.equal((await call(undefined, admin)).body.canManage, true);
   // With the passcode, each locked action works (in an order that keeps the id valid).
