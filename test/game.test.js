@@ -28,6 +28,11 @@ test('long rest clears everyone\'s inspiration and nothing else', () => {
   assert.deepEqual(s.characters.map(({ inspired, ...rest }) => rest), before.characters.map(({ inspired, ...rest }) => rest));
   assert.equal(before.characters.every((c) => c.inspired), true); // the original is untouched
   assert.deepEqual(applyAction(initialState(), { type: 'longRest' }).characters, []); // an empty party is fine
+  // The overlay announces a rest by watching rest.id: it changes only when someone lost inspiration.
+  assert.equal(s.rest.id, s.version);
+  const again = applyAction(s, { type: 'longRest' });
+  assert.equal(again.rest.id, s.rest.id); // nobody was inspired, so nothing new to announce
+  assert.equal(applyAction(initialState(), { type: 'longRest' }).rest, null);
 });
 
 test('rejects bad input without changing the original', () => {

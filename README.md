@@ -30,6 +30,7 @@ Start with width 400 and height 600, then adjust to fit your party.
 | `/embed?character=gruggle` | Only that character |
 | `/embed?names=off` | Hide names, leaving the picture and ♪ |
 | `/embed?ticker=off` | Never show ticker messages (see below) |
+| `/embed?rest=off` | Never show the "Long rest" message (see below) |
 | `/embed?background=00ff00` | Page colour (transparent by default) |
 | `/embed?card=000000cc` | Colour of the box behind each name |
 
@@ -49,6 +50,10 @@ need one manual refresh first.)
 message once across the overlay, below the characters. **Clear** stops it. Only overlays that are open
 at the time see it. Overlays for a single character (`character=`) skip it unless you add `ticker=on`.
 Without `ADMIN_PASSCODE`, anyone with the URL can send messages.
+
+**Long rest:** when someone presses **🌙 Long rest**, open overlays show "Long rest: inspiration reset" for
+about six seconds, below the characters. Like the ticker, only overlays open at the time see it, and
+single-character overlays skip it unless you add `rest=on`. Use `rest=off` to turn it off.
 
 If you set `APP_PASSCODE`, add it at the end: `/embed?layout=row#passcode=owlbear`
 (percent-encode characters such as spaces, `&`, `+` and `%`).

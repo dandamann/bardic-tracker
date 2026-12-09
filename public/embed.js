@@ -27,6 +27,12 @@ const tickerOption = params.get('ticker');
 const tickerEnabled = tickerOption === 'on' || (tickerOption !== 'off' && !params.get('character'));
 const TICKER_PX_PER_SECOND = 110;
 
+// A long rest shows "Long rest: inspiration reset" for a few seconds, below the characters.
+// Like the ticker, it's off for single-character overlays unless ?rest=on, and off with ?rest=off.
+const restOption = params.get('rest');
+const restEnabled = restOption === 'on' || (restOption !== 'off' && !params.get('character'));
+const REST_MS = 6000;
+
 // After "#" so the passcode is not part of the page address sent to the server.
 const passcode = new URLSearchParams(location.hash.slice(1)).get('passcode') || '';
 
@@ -75,6 +81,31 @@ function playTicker(ticker) {
   tickerAnimation.finished.then(stopTicker, () => {}); // a cancelled message rejects
 }
 
+// Same rule as the ticker: opening the overlay only records the current id, and each
+// new one plays once. Older saved states have no "rest" at all, which counts as 0.
+let lastRest = null;
+let restAnimation = null;
+
+function stopRest() {
+  restAnimation?.cancel();
+  restAnimation = null;
+  document.getElementById('rest').hidden = true;
+}
+
+function playRest(rest) {
+  const id = rest?.id ?? 0;
+  const isNew = lastRest !== null && id !== lastRest;
+  lastRest = id;
+  if (!restEnabled || !isNew) return;
+  stopRest();
+  const box = document.getElementById('rest');
+  box.hidden = false;
+  restAnimation = box.animate(
+    [{ opacity: 0 }, { opacity: 1, offset: 0.05 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }],
+    { duration: REST_MS });
+  restAnimation.finished.then(stopRest, () => {}); // a cancelled one rejects
+}
+
 function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
   node.append(...children);
@@ -119,6 +150,7 @@ async function refresh() {
     if (!res.ok) throw new Error(`Error ${res.status}`);
     const state = await res.json();
     playTicker(state.ticker);
+    playRest(state.rest);
     if (state.version !== shown) {
       shown = state.version;
       render(state.characters);
@@ -154,7 +186,7 @@ async function checkForUpdate() {
   try {
     const current = await overlayFiles();
     if (loadedFiles === null) loadedFiles = current;
-    else if (current !== loadedFiles && !tickerAnimation) location.reload();
+    else if (current !== loadedFiles && !tickerAnimation && !restAnimation) location.reload();
   } catch {}
 }
 

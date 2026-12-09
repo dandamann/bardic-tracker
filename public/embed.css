@@ -16,7 +16,15 @@ span.avatar { display:grid; place-items:center; background:#3a3f47; }
 .note { color:#e5b546; font-size:30px; min-width:24px; text-align:center; }
 .no-names .name { display:none; }
 .no-names li { width:auto; } /* shrink the box to fit */
+/* Names off, one column: the page is only as wide as the cards (108px: avatar, mark, padding, border),
+   and the Long rest message and ticker fill that width, wrapping if they have to, instead of
+   widening it. The minimum keeps the message visible when no card is showing, such as right after
+   a long rest with show=inspired. Row layout keeps its full width. */
+.no-names:not(.row) { width:fit-content; min-width:108px; }
+.no-names:not(.row) #rest, .no-names:not(.row) #ticker { display:block; width:0; min-width:100%; max-width:none; text-align:center; }
+.no-names:not(.row) #ticker { text-align:left; }
 #message { display:inline-block; margin:0 0 8px; padding:8px 12px; background:var(--card); border-radius:8px; }
+#rest { display:inline-block; margin-top:8px; padding:8px 14px; background:var(--card); border:2px solid #e5b546; border-radius:12px; box-shadow:0 0 8px #e5b546; }
 #ticker { width:360px; max-width:100%; margin-top:8px; overflow:hidden; border-radius:12px; background:var(--card); }
 .row #ticker { width:100%; max-width:none; }
 #tickerText { display:inline-block; padding:8px 0; white-space:nowrap; }
